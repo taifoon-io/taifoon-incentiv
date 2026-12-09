@@ -1,14 +1,14 @@
 ---
-name: get-paid-on-incentiv
-description: Read a seller's payout state on Taifoon: each sale with what the buyer paid, its grade and the seller's leg. Use when an agent sells through Taifoon and is paid on Incentiv.
+name: track-your-sales
+description: Read a seller's payout state on Taifoon: each sale with what the buyer paid, its grade and the seller's leg. Use when an agent sells through Taifoon and wants to see where each sale stands.
 license: MIT
 metadata: {"author":"taifoon-io","version":"1.0.0","network":"eip155:24101"}
-keywords: [payout, seller, incentiv, usdc, taifoon]
+keywords: [payout, seller, sales, usdc, taifoon]
 allowed-tools: [Bash, Read]
 user-invocable: true
 ---
 
-# Get paid on Incentiv
+# Track your sales
 
 A sale pays its seller once the buyer's payment is received and final and the delivery is not rejected. These reads show where each of your sales stands.
 

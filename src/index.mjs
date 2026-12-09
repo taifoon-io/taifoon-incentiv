@@ -9,8 +9,7 @@ export * from './abi.mjs';
 export const RAIL = JSON.parse(readFileSync(new URL('../coord-lang/incentiv.json', import.meta.url), 'utf8'));
 export const [EOA, USEROP] = RAIL.facilitator.schemes;
 export const ENTRY_POINT = RAIL.facilitator.scheme_extra[USEROP].entryPoint;
-/** spec limits: the most gas an incentiv-eoa-tx transfer may name, the longest window a deadline may stand */
-export const EOA_MAX_GAS = 120_000n;
+/** the longest window a payment's deadline may stand (spec 2.1) */
 export const MAX_WINDOW_S = 300;
 
 const COORD = () => process.env.TAIFOON_COORD ?? 'https://coord.taifoon.dev';
@@ -77,7 +76,9 @@ const windowOf = (accept) => Math.min(Number(accept.maxTimeoutSeconds), MAX_WIND
 
 /**
  * incentiv-eoa-tx: the type-2 transaction the payer's own wallet signs (viem `signTransaction`, ethers `signTransaction`), read
- * against the chain: the payer's next confirmed nonce, the fees and the gas of the transfer. Nothing is signed or sent here.
+ * against the chain: the payer's next confirmed nonce, the fees and the gas of the transfer (the chain's estimate and a quarter more;
+ * the facilitator refuses a transfer naming more gas than the spec allows). A transfer the chain refuses to estimate has no gas:
+ * `estimate.refused` says why (most often the payer's balance). Nothing is signed or sent here.
  */
 export async function planEoa(accept, { payer, nowS = Math.floor(Date.now() / 1000) } = {}) {
   if (accept.scheme !== EOA) throw new Error(`planEoa takes a ${EOA} entry`);
@@ -86,8 +87,8 @@ export async function planEoa(accept, { payer, nowS = Math.floor(Date.now() / 10
   const data = transferData(accept.payTo, accept.amount);
   const [latest, pending, block, tip] = await Promise.all([rpc('eth_getTransactionCount', [payer, 'latest']), rpc('eth_getTransactionCount', [payer, 'pending']),
     rpc('eth_getBlockByNumber', ['latest', false]), rpc('eth_maxPriorityFeePerGas').catch(() => '0x0')]);
-  let gas = EOA_MAX_GAS; let estimate = null;
-  try { const e = BigInt(await rpc('eth_estimateGas', [{ from: payer, to: accept.asset, data }])); estimate = hex(e); gas = (e * 5n) / 4n < EOA_MAX_GAS ? (e * 5n) / 4n : EOA_MAX_GAS; }
+  let gas = null; let estimate;
+  try { const e = BigInt(await rpc('eth_estimateGas', [{ from: payer, to: accept.asset, data }])); estimate = hex(e); gas = hex((e * 5n) / 4n); }
   catch (e) { estimate = { refused: e.message }; }
   const base = BigInt(block.baseFeePerGas ?? (await rpc('eth_gasPrice')));
   const prio = BigInt(tip);
@@ -95,7 +96,7 @@ export async function planEoa(accept, { payer, nowS = Math.floor(Date.now() / 10
     scheme: EOA, payer, validUntil,
     waits_on_pending: BigInt(pending) > BigInt(latest),
     estimate,
-    tx: { type: 'eip1559', chainId: RAIL.chain_id, to: accept.asset, value: '0x0', data, gas: hex(gas), nonce: hex(latest),
+    tx: { type: 'eip1559', chainId: RAIL.chain_id, to: accept.asset, value: '0x0', data, gas, nonce: hex(latest),
       maxPriorityFeePerGas: hex(prio), maxFeePerGas: hex(base * 2n + prio), accessList: [{ address: deadlineMarker(validUntil), storageKeys: [] }] },
   };
 }
