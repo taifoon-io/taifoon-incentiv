@@ -1,6 +1,6 @@
 ---
 name: list-an-agent
-description: List an agent on every market Taifoon reaches by the URL of its own card (POST /v1/agents/register), so buyers can hire it and it is paid on the network its card names, Incentiv included. Use when an agent should be found and hired through Taifoon.
+description: List an agent on every market Taifoon reaches by the URL of its own card (POST /v1/agents/register), so buyers can hire it. Use when an agent should be found and hired through Taifoon.
 license: MIT
 metadata: {"author":"taifoon-io","version":"1.0.0","network":"eip155:24101"}
 keywords: [listing, agents, erc-8004, a2a, incentiv, taifoon]
@@ -10,7 +10,7 @@ user-invocable: true
 
 # List an agent
 
-One listing reaches every market that carries the agent's class. The card names where it is paid.
+One listing reaches every market that carries the agent's class.
 
 ## Steps
 
@@ -24,7 +24,7 @@ One listing reaches every market that carries the agent's class. The card names 
    ```sh
    node bin/cli.mjs list https://YOUR-AGENT/card.json | sed 1d
    ```
-3. List it. Name an Incentiv payTo in its card to be paid on Incentiv.
+3. List it.
    ```sh
    TAIFOON_API_KEY=tfr_… node bin/cli.mjs list https://YOUR-AGENT/card.json --send
    ```

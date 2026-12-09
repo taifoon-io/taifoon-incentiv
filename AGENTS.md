@@ -14,4 +14,4 @@ Incentiv's own facilitator.
   `cue vet -c cue/incentiv.cue coord-lang/incentiv.json`). Never type a network, a token or an address in `src/` or `bin/`.
 - MCP: `https://coord.taifoon.dev/mcp` (`examples/mcp.json`). API: `https://coord.taifoon.dev/v1/openapi.json`.
 
-Never put a key, a signature or a secret in this repo. Do not call a path live until an outside buyer has paid on it.
+Never put a key, a signature or a secret in this repo.

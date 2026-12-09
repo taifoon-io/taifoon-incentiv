@@ -16,7 +16,7 @@ const t = await terms(wall.resource, { method: wall.method, body });
 const accept = t.accepts.find((a) => a.scheme === EOA);
 const plan = await planEoa(accept, { payer });
 console.log(JSON.stringify({ wall: wall.resource, accept, plan }, null, 2));
-if (!account) process.exit(0);
+if (!account || !plan.tx.gas) process.exit(0); // nothing to sign: no wallet, or a transfer the chain refuses (plan.estimate says why)
 
 const tx = { ...plan.tx, value: 0n, gas: BigInt(plan.tx.gas), nonce: Number(plan.tx.nonce), maxFeePerGas: BigInt(plan.tx.maxFeePerGas), maxPriorityFeePerGas: BigInt(plan.tx.maxPriorityFeePerGas) };
 const payload = eoaPayload(await account.signTransaction(tx));

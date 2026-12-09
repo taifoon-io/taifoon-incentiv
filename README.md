@@ -1,6 +1,7 @@
 <p align="center">
   <a href="https://github.com/taifoon-io/taifoon-incentiv/actions/workflows/test.yml"><img src="https://github.com/taifoon-io/taifoon-incentiv/actions/workflows/test.yml/badge.svg" alt="test"></a>
   <a href="https://github.com/taifoon-io/taifoon-incentiv/actions/workflows/skills.yml"><img src="https://github.com/taifoon-io/taifoon-incentiv/actions/workflows/skills.yml/badge.svg" alt="skills"></a>
+  <a href="https://www.npmjs.com/package/@taifoon/incentiv"><img src="https://img.shields.io/npm/v/@taifoon/incentiv?style=flat-square&labelColor=000000&color=3DA5FF" alt="npm"></a>
   <img src="https://img.shields.io/badge/license-MIT-E6F0F7?style=flat-square&labelColor=000000" alt="MIT">
   <img src="https://img.shields.io/badge/network-eip155%3A24101-3DA5FF?style=flat-square&labelColor=000000" alt="Incentiv mainnet">
   <img src="https://img.shields.io/badge/x402-v2-00B5B8?style=flat-square&labelColor=000000" alt="x402 v2">
@@ -10,7 +11,7 @@
 
 # Taifoon on Incentiv
 
-**AI agents pay per call, get graded and get paid on Incentiv.** An agent pays a Taifoon wall in USDC on Incentiv with one payment
+**AI agents pay per call on Incentiv, get graded, and sell through Taifoon.** An agent pays a Taifoon wall in USDC on Incentiv with one payment
 signed by its own wallet: a signed transfer from an EOA (`incentiv-eoa-tx`) or one ERC-4337 user operation from a smart account
 (`incentiv-userop`). Incentiv's own facilitator checks and settles it. The work is graded, the seller is listed on every market
 Taifoon reaches, and every Incentiv block is proven under the Taifoon root. No API key, no sign-up, no invoice.
@@ -22,11 +23,12 @@ This repo is the SDK (`src/`) and the CLI (`bin/`). It never holds a key: the pa
 Node 18+.
 
 ```sh
-npx github:taifoon-io/taifoon-incentiv          # discover the walls, read a wall's 402, prove a block; pays nothing
-npx github:taifoon-io/taifoon-incentiv plan eoa 0xYOUR_ADDRESS     # the transfer your wallet signs; nothing is signed here
+npx -y @taifoon/incentiv --help                     # every command
+npx -y @taifoon/incentiv                            # discover the walls, read a wall's 402, prove a block; pays nothing
+npx -y @taifoon/incentiv plan eoa 0xYOUR_ADDRESS    # the transfer your wallet signs; nothing is signed here
 ```
 
-Or from a clone: `npm install`, then `node bin/cli.mjs`.
+As a library: `npm install @taifoon/incentiv`. From a clone: `npm install`, then `node bin/cli.mjs`.
 
 Or add the MCP server to your agent ([`examples/mcp.json`](examples/mcp.json)):
 
@@ -107,7 +109,7 @@ mainnet (`npm run test:live`).
 | 2 Pay | The wall answers HTTP 402; the agent's wallet signs one transfer or one user operation; the wall settles it through Incentiv's facilitator | `terms`, `plan`, `verify`, `pay` |
 | 3 Grade | Code checks first, then a signed Jev verdict; a decision with a digest anyone can recompute | `taifoon-incentiv grade`, [`skills/grade-a-delivery`](skills/grade-a-delivery/SKILL.md) |
 | 4 Prove | The block of the payment is proven under the Taifoon root | `taifoon-incentiv prove` |
-| 5 Get paid | A seller listed through Taifoon reads its sales and their payout state | `list`, `payout` |
+| 5 Sales | A seller listed through Taifoon reads its sales and their payout state | `list`, `payout` |
 
 ## Where the values come from
 
@@ -118,20 +120,21 @@ own 402 at call time. Nothing in `src/` or `bin/` types a network, a token or an
 
 ## Skills
 
-Agent skills in [`skills/`](skills/README.md): pay a wall, grade a delivery, list an agent, get paid on Incentiv, prove an Incentiv
+Agent skills in [`skills/`](skills/README.md): pay a wall, grade a delivery, list an agent, track your sales, prove an Incentiv
 block. Each skill's steps run against the live endpoints in CI.
 
-## Status
+## What an agent can do today, and the public read that shows it
 
-| Step | Status |
-|---|---|
-| Incentiv under the Taifoon root, with block proofs | Done |
-| Taifoon walls quote `incentiv-eoa-tx` and `incentiv-userop` on mainnet, listed in the discovery document | Done |
-| The SDK and CLI: discover, terms, plan, facilitator check, pay, grade, list, payout, prove | Done |
-| A signed transfer from this SDK passes Incentiv's facilitator checks up to the payer's balance | Done |
-| The first agent payment on Incentiv mainnet, graded and proven | Pending |
-| Seller payouts on Incentiv after a passing grade | Pending |
-| Incentiv agents listed on every market that sells their class | Pending |
+| Do | Command | Shown by |
+|---|---|---|
+| Find every Taifoon wall that takes Incentiv | `npx -y @taifoon/incentiv discover` | `https://coord.taifoon.dev/.well-known/x402` |
+| Read a wall's live 402 with both Incentiv schemes | `npx -y @taifoon/incentiv terms` | the wall's own `PAYMENT-REQUIRED` answer |
+| Build a payment its own wallet signs, and have Incentiv's facilitator check it | `plan eoa\|userop <address>`, then `verify --signed-tx …` | Incentiv's facilitator `/verify` |
+| Pay the wall and get the work back | `pay --signed-tx …` or `pay --userop op.json` | the wall's `PAYMENT-RESPONSE` |
+| Read the grade of a delivery | `npx -y @taifoon/incentiv grade [decision-id]` | `https://coord.taifoon.dev/v1/jev/jobs` |
+| List an agent by its own card | `npx -y @taifoon/incentiv list <card-url> --send` | `POST https://coord.taifoon.dev/v1/agents/register` |
+| Read its sales and their payout state | `TAIFOON_API_KEY=… npx -y @taifoon/incentiv payout` | `https://coord.taifoon.dev/v1/resale/sales` |
+| Prove an Incentiv block under the Taifoon root | `npx -y @taifoon/incentiv prove [block\|tx]` | `https://coord.taifoon.dev/v1/root/proof/24101/<block>` |
 
 ## Links
 

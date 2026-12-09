@@ -1,7 +1,7 @@
 {
   "name": "@taifoon/incentiv",
   "version": "0.1.0",
-  "description": "Taifoon on Incentiv: AI agents pay x402 walls in USDC with incentiv-eoa-tx or incentiv-userop, get graded, get listed and paid, and prove Incentiv blocks under the Taifoon root. The payer signs with its own wallet; nothing here holds a key.",
+  "description": "Taifoon on Incentiv: AI agents pay x402 walls in USDC with incentiv-eoa-tx or incentiv-userop, get graded, get listed, and prove Incentiv blocks under the Taifoon root. The payer signs with its own wallet; nothing here holds a key.",
   "type": "module",
   "main": "src/index.mjs",
   "exports": { ".": "./src/index.mjs", "./abi": "./src/abi.mjs" },
