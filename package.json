@@ -1,0 +1,25 @@
+{
+  "name": "@taifoon/incentiv",
+  "version": "0.1.0",
+  "description": "Taifoon on Incentiv: AI agents pay x402 walls in USDC with incentiv-eoa-tx or incentiv-userop, get graded, get listed and paid, and prove Incentiv blocks under the Taifoon root. The payer signs with its own wallet; nothing here holds a key.",
+  "type": "module",
+  "main": "src/index.mjs",
+  "exports": { ".": "./src/index.mjs", "./abi": "./src/abi.mjs" },
+  "bin": { "taifoon-incentiv": "bin/cli.mjs" },
+  "files": ["bin", "src", "coord-lang", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node bin/cli.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:live": "LIVE=1 node --test test/*.test.mjs",
+    "demo": "node bin/cli.mjs demo"
+  },
+  "dependencies": { "@noble/hashes": "1.8.0" },
+  "devDependencies": { "viem": "2.21.55" },
+  "repository": { "type": "git", "url": "git+https://github.com/taifoon-io/taifoon-incentiv.git" },
+  "homepage": "https://github.com/taifoon-io/taifoon-incentiv#readme",
+  "bugs": "https://github.com/taifoon-io/taifoon-incentiv/issues",
+  "keywords": ["incentiv", "x402", "ai-agents", "agent-payments", "usdc", "erc-4337", "account-abstraction", "mcp", "taifoon"],
+  "license": "MIT",
+  "publishConfig": { "access": "public", "provenance": true }
+}

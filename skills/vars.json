@@ -1,0 +1,14 @@
+{
+ "PAYER": {
+  "says": "your paying address on Incentiv (an EOA for incentiv-eoa-tx, a smart account for incentiv-userop)",
+  "ci": { "from": "node -e \"console.log(JSON.stringify({ a: '0x' + '1'.repeat(40) }))\"", "path": "a" }
+ },
+ "BLOCK": {
+  "says": "an Incentiv block number",
+  "ci": { "from": "node bin/cli.mjs prove | sed 1d", "path": "block.number" }
+ },
+ "DECISION": {
+  "says": "the decision id a grade returned",
+  "ci": { "from": "curl -fsS https://coord.taifoon.dev/v1/jev/jobs", "path": "jobs[].decision_id" }
+ }
+}

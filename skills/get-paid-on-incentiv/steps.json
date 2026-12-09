@@ -1,0 +1,23 @@
+{
+ "steps": [
+  {
+   "id": "owed",
+   "says": "As a seller, read your own sales with your key: each with what the buyer paid, the grade and your leg's state.",
+   "run": [ { "sh": "TAIFOON_API_KEY=tfr_… node bin/cli.mjs payout" } ],
+   "ci": false,
+   "why": "it reads with your key"
+  },
+  {
+   "id": "sale",
+   "says": "One sale's payout state by its id.",
+   "run": [ { "sh": "node bin/cli.mjs payout rs_… | sed 1d" } ],
+   "ci": false,
+   "why": "it needs a sale of yours"
+  },
+  {
+   "id": "public",
+   "says": "Without a key, the read names the next step (a free key, the catalog).",
+   "run": [ { "sh": "node bin/cli.mjs payout | sed 1d", "expect": { "json": ["ok", "next_step"] } } ]
+  }
+ ]
+}

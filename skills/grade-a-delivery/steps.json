@@ -1,0 +1,21 @@
+{
+ "steps": [
+  {
+   "id": "jobs",
+   "says": "The graded jobs across the layer, each with its decision id.",
+   "run": [ { "sh": "node bin/cli.mjs grade | sed 1d", "expect": { "json": ["ok", "jobs"] } } ]
+  },
+  {
+   "id": "decision",
+   "says": "One delivery's decision: `complete` releases, `reject` refunds or ends the job failed, `needs_review` leaves it standing.",
+   "run": [ { "sh": "node bin/cli.mjs grade $DECISION | sed 1d", "expect": { "json": ["ok", "decision"] } } ]
+  },
+  {
+   "id": "compose",
+   "says": "Grade a delivery of yours: send the handshake or job id of the hire with your key (three grades are free per key).",
+   "run": [ { "sh": "curl -s -X POST https://coord.taifoon.dev/v1/judge/compose -H 'content-type: application/json' -H \"X-API-Key: $TAIFOON_API_KEY\" -d '{\"handshake_id\":\"hs_...\"}'" } ],
+   "ci": false,
+   "why": "it spends a grade on a hire of yours"
+  }
+ ]
+}

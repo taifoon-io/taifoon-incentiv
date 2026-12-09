@@ -1,0 +1,39 @@
+{
+ "pre": "```sh\nnpm install          # in this repo, or use npx @taifoon/incentiv for each command below\n```",
+ "steps": [
+  {
+   "id": "discover",
+   "says": "Find the walls that take a payment on Incentiv (Taifoon's x402 discovery document, filtered to the Incentiv network).",
+   "run": [ { "sh": "node bin/cli.mjs discover | sed 1d", "expect": { "json": ["network", "walls", "first"] } } ]
+  },
+  {
+   "id": "terms",
+   "says": "Read a wall's live 402. Both entries are checked against the Incentiv rail: the token, the window and, for a user operation, the EntryPoint.",
+   "run": [ { "sh": "node bin/cli.mjs terms | sed 1d", "expect": { "json": ["status", "accepts", "refused"] } } ]
+  },
+  {
+   "id": "plan-eoa",
+   "says": "An EOA: plan the signed USDC transfer (type 2, the deadline in its access list). Your wallet signs `plan.tx` (`signTransaction`); nothing is signed here.",
+   "run": [ { "sh": "node bin/cli.mjs plan eoa $PAYER | sed 1d", "expect": { "json": ["accept", "plan.tx", "plan.validUntil"] } } ]
+  },
+  {
+   "id": "plan-userop",
+   "says": "A smart account: plan the user operation (its `executeBatch` call data, its nonce lane and nonce). Your account fills the gas fields and signs `userOpHash`.",
+   "run": [ { "sh": "node bin/cli.mjs plan userop $PAYER | sed 1d", "expect": { "json": ["accept", "plan.callData", "plan.nonce", "plan.paymentId"] } } ]
+  },
+  {
+   "id": "verify",
+   "says": "Have Incentiv's facilitator check the signed payment. `/verify` changes no state and settles nothing.",
+   "run": [ { "sh": "node bin/cli.mjs verify --signed-tx 0x02…   # or --userop op.json" } ],
+   "ci": false,
+   "why": "it needs a payment signed by your wallet; CI holds no key"
+  },
+  {
+   "id": "pay",
+   "says": "Send the signed payment to the wall. The wall settles it through Incentiv's facilitator and answers with the work and a PAYMENT-RESPONSE.",
+   "run": [ { "sh": "node bin/cli.mjs pay --signed-tx 0x02… --body '{\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}'" } ],
+   "ci": false,
+   "why": "it spends your USDC"
+  }
+ ]
+}

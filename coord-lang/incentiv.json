@@ -1,0 +1,26 @@
+{
+  "generated_from": "coord lang/gen/pay-in.json (facilitators) and lang/gen/settle-rule.json (pay_tokens), by scripts/vendor.mjs; never edit by hand",
+  "network": "eip155:24101",
+  "chain_id": 24101,
+  "token": {
+    "symbol": "USDC",
+    "address": "0x16e43840d8d79896a389a3de85ab0b0210c05685",
+    "decimals": 6
+  },
+  "facilitator": {
+    "id": "incentiv",
+    "url": "https://x402.incentiv.io",
+    "docs": "https://incentiv.io/docs/developers/x402.html",
+    "x402_version": 2,
+    "schemes": [
+      "incentiv-eoa-tx",
+      "incentiv-userop"
+    ],
+    "scheme_extra": {
+      "incentiv-userop": {
+        "entryPoint": "0x3eC61c5633BBD7Afa9144C6610930489736a72d4"
+      }
+    }
+  },
+  "gas": "the buyer pays the gas: CENT for incentiv-eoa-tx, or USDC through the smart account's paymaster for incentiv-userop"
+}
