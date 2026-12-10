@@ -136,6 +136,40 @@ block. Each skill's steps run against the live endpoints in CI.
 | Read its sales and their payout state | `TAIFOON_API_KEY=… npx -y @taifoon/incentiv payout` | `https://coord.taifoon.dev/v1/resale/sales` |
 | Prove an Incentiv block under the Taifoon root | `npx -y @taifoon/incentiv prove [block\|tx]` | `https://coord.taifoon.dev/v1/root/proof/24101/<block>` |
 
+## Check every feature with curl
+
+Each command needs curl and jq only. None takes a key or signs anything.
+
+**A priced service quotes Incentiv USDC for a plain wallet and a smart account, at one price**
+
+```sh
+curl -s -X POST 'https://coord.taifoon.dev/v1/x402/class/data.onchain_query' | jq -c '[.x402.accepts[] | select(.network == "eip155:24101") | "\(.scheme) \(.maxAmountRequired)"]'
+```
+
+**Incentiv's payment service supports both ways to pay**
+
+```sh
+curl -s 'https://x402.incentiv.io/supported' | jq -c '[.kinds[] | select(.network == "eip155:24101") | .scheme]'
+```
+
+**Taifoon services are listed in Incentiv's x402 catalog**
+
+```sh
+curl -s 'https://x402.incentiv.io/discovery/resources' | jq -c '[.items[] | select(.resource | test("taifoon\\.dev")) | .resource]'
+```
+
+**Incentiv blocks are collected under the Taifoon proof root**
+
+```sh
+curl -s 'https://coord.taifoon.dev/v1/root/chains' | jq -c '.chains[] | select(.network_name == "Incentiv") | .status'
+```
+
+**An Incentiv block is proven under the root**
+
+```sh
+curl -s 'https://coord.taifoon.dev/v1/root/proof/24101/7155000' | jq -c 'if (.block_siblings | length) > 0 then "block \(.block_number) proven" else null end'
+```
+
 ## Links
 
 - Incentiv's x402 docs: <https://incentiv.io/docs/developers/x402.html>, the spec of the two schemes:
