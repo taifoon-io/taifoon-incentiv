@@ -12,6 +12,8 @@ import { join } from 'node:path';
 const HERE = new URL('.', import.meta.url).pathname;
 const ROOT = join(HERE, '..');
 const W = JSON.parse(readFileSync(join(HERE, 'words.json'), 'utf8'));
+/** the words the drawing functions read: W, or W with a variant's own words over it (token_card, partner) */
+let V = W;
 const RAIL = JSON.parse(readFileSync(join(ROOT, 'coord-lang/incentiv.json'), 'utf8'));
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const FONTS = process.env.TAIFOON_FONTS ?? join(homedir(), 'projects/taifoon-web-light/src/assets/fonts');
@@ -100,13 +102,13 @@ function dial(cx, cy, R, s, maxX) {
   }
   const ri = R * 0.46;
   out.push(`<circle cx="${cx}" cy="${cy}" r="${ri}" fill="${C.bg}" stroke="${C.blue}" stroke-opacity="0.75" stroke-width="${1.5 * s}"/>`);
-  const t = Object.fromEntries(Object.entries(W.center).map(([k, v]) => [k, esc(fill(v, VARS))]));
+  const t = Object.fromEntries(Object.entries(V.center).map(([k, v]) => [k, esc(fill(v, VARS))]));
   out.push(`<text x="${cx}" y="${cy - ri * 0.42}" text-anchor="middle" font-family="${MONO}" font-size="${13 * s}" letter-spacing="${2 * s}" fill="${C.dim}">${t.top}</text>`);
   out.push(`<text x="${cx}" y="${cy + ri * 0.16}" text-anchor="middle" font-family="${SANS}" font-weight="300" font-size="${46 * s}" fill="${C.ink}">${t.mid}</text>`);
   out.push(`<text x="${cx}" y="${cy + ri * 0.44}" text-anchor="middle" font-family="${MONO}" font-size="${14 * s}" fill="${C.blue}">${t.bottom}</text>`);
-  out.push(`<text x="${cx}" y="${cy + ri * 0.68}" text-anchor="middle" font-family="${MONO}" font-size="${11 * s}" letter-spacing="${1 * s}" fill="${C.dim}">${t.foot}</text>`);
+  if (t.foot) out.push(`<text x="${cx}" y="${cy + ri * 0.68}" text-anchor="middle" font-family="${MONO}" font-size="${11 * s}" letter-spacing="${1 * s}" fill="${C.dim}">${t.foot}</text>`);
   for (const h of halves) {
-    const w = W.ways[h.scheme];
+    const w = V.ways[h.scheme];
     if (!w) throw new Error(`no_words_for_scheme: ${h.scheme}`);
     const left = h.a0 > 180;
     const [x0, y] = at(cx, cy, R + 64 * s, left ? 312 : 48);
@@ -114,8 +116,8 @@ function dial(cx, cy, R, s, maxX) {
     const x = left ? x0 : Math.min(x0, maxX - width);
     const anchor = left ? 'end' : 'start';
     out.push(`<text x="${x.toFixed(1)}" y="${(y - 22 * s).toFixed(1)}" text-anchor="${anchor}" font-family="${MONO}" font-size="${15 * s}" font-weight="600" letter-spacing="${2 * s}" fill="${h.color}">${esc(w.label)}</text>`);
-    out.push(`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" font-family="${MONO}" font-size="${12.5 * s}" fill="${C.ink}">${esc(h.scheme)}</text>`);
-    out.push(`<text x="${x.toFixed(1)}" y="${(y + 18 * s).toFixed(1)}" text-anchor="${anchor}" font-family="${SANS}" font-size="${13 * s}" fill="${C.dim}">${esc(w.line)}</text>`);
+    if (!V.plain) out.push(`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" font-family="${MONO}" font-size="${12.5 * s}" fill="${C.ink}">${esc(h.scheme)}</text>`);
+    out.push(`<text x="${x.toFixed(1)}" y="${(y + (V.plain ? 0 : 18) * s).toFixed(1)}" text-anchor="${anchor}" font-family="${SANS}" font-size="${(V.plain ? 14 : 13) * s}" fill="${C.dim}">${esc(w.line)}</text>`);
   }
   return out.join('\n');
 }
@@ -146,7 +148,7 @@ function terminal(x, y, w, cmd, lines, fs) {
 /** the brand row: kicker, then the Taifoon logo × Incentiv's mark */
 function brand(x, y, s) {
   const lh = 54 * s; const tw = markWidth(TAIFOON, lh);
-  return [`<text x="${x}" y="${y}" font-family="${MONO}" font-size="${17 * s}" letter-spacing="${2.4 * s}" fill="${C.blue}">${esc(W.kicker)}</text>`,
+  return [`<text x="${x}" y="${y}" font-family="${MONO}" font-size="${17 * s}" letter-spacing="${2.4 * s}" fill="${C.blue}">${esc(V.kicker)}</text>`,
     mark(TAIFOON, x, y + 26 * s, lh),
     `<text x="${x + tw + 22 * s}" y="${y + 26 * s + lh * 0.66}" font-family="${SANS}" font-weight="300" font-size="${34 * s}" fill="${C.dim}">×</text>`,
     `<line x1="${x + tw + 62 * s}" y1="${y + 22 * s}" x2="${x + tw + 62 * s}" y2="${y + 30 * s + lh}" stroke="${C.faint}"/>`,
@@ -156,22 +158,36 @@ function brand(x, y, s) {
 const textLines = (x, y, lines, size, lh, attrs) => lines.map((l, i) => `<text x="${x}" y="${y + i * lh}" ${attrs} font-size="${size}">${esc(l)}</text>`).join('\n');
 
 function footer(x, y, w, s) {
-  const f = W.footer; const bw = f.box.length * (16 * 0.6 + 1.6) * s + 36 * s;
+  const f = V.footer; const bw = f.box.length * (16 * 0.6 + 1.6) * s + 36 * s;
   return [`<text x="${x}" y="${y}" font-family="${MONO}" font-size="${16 * s}" letter-spacing="${2 * s}" fill="${C.ink}">${esc(f.left)}</text>`,
     `<text x="${x + w / 2}" y="${y}" text-anchor="middle" font-family="${MONO}" font-size="${13 * s}" letter-spacing="${1.6 * s}" fill="${C.dim}">${esc(f.mid)}</text>`,
     `<rect x="${x + w - bw}" y="${y - 24 * s}" width="${bw}" height="${36 * s}" fill="none" stroke="${C.blue}"/>`,
     `<text x="${x + w - bw / 2}" y="${y}" text-anchor="middle" font-family="${MONO}" font-size="${16 * s}" letter-spacing="${1.6 * s}" fill="${C.blue}">${esc(f.box)}</text>`].join('\n');
 }
 
+/** the partner card's row: one box per pillar, its label in the rail's colour, one plain line under it */
+function pillars(x, y, w, s) {
+  const gap = 24 * s; const n = V.pillars.length; const bw = (w - gap * (n - 1)) / n; const bh = 118 * s; const colors = [C.blue, C.green, C.ink];
+  return V.pillars.map((p, i) => {
+    const px = x + i * (bw + gap);
+    return [`<rect x="${px}" y="${y}" width="${bw}" height="${bh}" fill="#070B12" stroke="${C.faint}"/>`,
+      `<rect x="${px}" y="${y}" width="${bw}" height="${3 * s}" fill="${colors[i % colors.length]}"/>`,
+      `<text x="${px + 24 * s}" y="${y + 44 * s}" font-family="${MONO}" font-size="${15 * s}" font-weight="600" letter-spacing="${2.4 * s}" fill="${colors[i % colors.length]}">${esc(p.label)}</text>`,
+      textLines(px + 24 * s, y + 78 * s, p.lines, 17 * s, 24 * s, `font-family="${SANS}" fill="${C.ink}"`)].join('\n');
+  }).join('\n');
+}
+
 /** one card: brand and headline at the top left, the dial at the right (or below, on the square), the terminal across the bottom */
 function card({ w, h, s, pad, dialAt, R, termY, termFs, square }, cmd, lines, words = W) {
+  V = words;
   const parts = [brand(pad, pad + 40 * s, s)];
   const ty = pad + 40 * s + 26 * s + 54 * s + 86 * s;
   parts.push(textLines(pad, ty, words.title, 46 * s, 56 * s, `font-family="${SANS}" font-weight="300" fill="${C.ink}"`));
   parts.push(textLines(pad, ty + 56 * s * words.title.length + 6 * s, words.sub, 22 * s, 32 * s, `font-family="${SANS}" fill="${C.dim}"`));
   parts.push(dial(dialAt[0], dialAt[1], R, s * (square ? 0.85 : 1), w - pad / 3));
-  parts.push(terminal(pad, termY, w - pad * 2, cmd, lines, termFs).svg);
+  parts.push(V.pillars ? pillars(pad, termY, w - pad * 2, s) : terminal(pad, termY, w - pad * 2, cmd, lines, termFs).svg);
   parts.push(footer(pad, h - pad * 0.55, w - pad * 2, s));
+  V = W;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Taifoon on Incentiv">\n${defs(w, h)}\n${parts.join('\n')}\n</svg>\n`;
 }
 
@@ -202,6 +218,7 @@ const layouts = {
 const images = [];
 for (const [name, l] of Object.entries(layouts)) images.push({ name, svg: card(l, W.commands.lines, out.lines), w: l.w, h: l.h });
 // the token-check card: the same layout, its own headline (words.json token_card) and the token check's command and answer
+if (W.partner) for (const [name, l] of Object.entries(layouts)) images.push({ name: name.replace('card-', 'card-partner-'), svg: card(l, '', [], { ...W, ...W.partner, ways: { ...W.ways, ...W.partner.ways } }), w: l.w, h: l.h });
 if (W.token_card) for (const [name, l] of Object.entries(layouts)) images.push({ name: name.replace('card-', 'card-token-'), svg: card(l, W.commands.token, out.token, { ...W, ...W.token_card }), w: l.w, h: l.h });
 for (const name of Object.keys(W.commands).filter((n) => n !== 'lines' && n !== 'token')) {
   const svg = shot(W.commands[name], out[name]);

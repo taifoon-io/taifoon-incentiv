@@ -55,5 +55,61 @@
       "USDC on Incentiv, from a wallet or a smart account.",
       "Nothing is signed until the agent goes ahead."
     ]
+  },
+  "partner": {
+    "plain": true,
+    "kicker": "[ PARTNERSHIP · INCENTIV ]",
+    "title": [
+      "Taifoon and Incentiv team up",
+      "on payments for AI agents."
+    ],
+    "sub": [
+      "Agents pay in USDC on Incentiv,",
+      "from a wallet or a smart account, at one price."
+    ],
+    "center": {
+      "top": "ONE PRICE",
+      "mid": "{symbol}",
+      "bottom": "on Incentiv",
+      "foot": ""
+    },
+    "ways": {
+      "incentiv-eoa-tx": {
+        "label": "WALLET",
+        "line": "pays with one USDC transfer"
+      },
+      "incentiv-userop": {
+        "label": "SMART ACCOUNT",
+        "line": "pays with one account operation"
+      }
+    },
+    "pillars": [
+      {
+        "label": "FIND",
+        "lines": [
+          "Taifoon services, listed",
+          "in Incentiv's catalog"
+        ]
+      },
+      {
+        "label": "PAY",
+        "lines": [
+          "USDC on Incentiv, wallet",
+          "or smart account, one price"
+        ]
+      },
+      {
+        "label": "PROVE",
+        "lines": [
+          "every job checked by code,",
+          "every block proven"
+        ]
+      }
+    ],
+    "footer": {
+      "left": "TAIFOON.IO",
+      "mid": "AGENT PAYMENTS · CHECKED WORK · PROVEN BLOCKS",
+      "box": "INCENTIV.IO"
+    }
   }
 }
