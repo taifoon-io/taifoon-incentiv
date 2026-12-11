@@ -1,3 +1,3 @@
 $ npx -y @taifoon/incentiv discover | tail -1
-→ 81 Taifoon services take USDC on Incentiv: https://coord.taifoon.dev/.well-known/x402
+→ 126 Taifoon services take USDC on Incentiv: https://coord.taifoon.dev/.well-known/x402
 EXIT 0

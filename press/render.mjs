@@ -164,11 +164,11 @@ function footer(x, y, w, s) {
 }
 
 /** one card: brand and headline at the top left, the dial at the right (or below, on the square), the terminal across the bottom */
-function card({ w, h, s, pad, dialAt, R, termY, termFs, square }, cmd, lines) {
+function card({ w, h, s, pad, dialAt, R, termY, termFs, square }, cmd, lines, words = W) {
   const parts = [brand(pad, pad + 40 * s, s)];
   const ty = pad + 40 * s + 26 * s + 54 * s + 86 * s;
-  parts.push(textLines(pad, ty, W.title, 46 * s, 56 * s, `font-family="${SANS}" font-weight="300" fill="${C.ink}"`));
-  parts.push(textLines(pad, ty + 56 * s * W.title.length + 6 * s, W.sub, 22 * s, 32 * s, `font-family="${SANS}" fill="${C.dim}"`));
+  parts.push(textLines(pad, ty, words.title, 46 * s, 56 * s, `font-family="${SANS}" font-weight="300" fill="${C.ink}"`));
+  parts.push(textLines(pad, ty + 56 * s * words.title.length + 6 * s, words.sub, 22 * s, 32 * s, `font-family="${SANS}" fill="${C.dim}"`));
   parts.push(dial(dialAt[0], dialAt[1], R, s * (square ? 0.85 : 1), w - pad / 3));
   parts.push(terminal(pad, termY, w - pad * 2, cmd, lines, termFs).svg);
   parts.push(footer(pad, h - pad * 0.55, w - pad * 2, s));
@@ -201,7 +201,9 @@ const layouts = {
 };
 const images = [];
 for (const [name, l] of Object.entries(layouts)) images.push({ name, svg: card(l, W.commands.lines, out.lines), w: l.w, h: l.h });
-for (const name of Object.keys(W.commands).filter((n) => n !== 'lines')) {
+// the token-check card: the same layout, its own headline (words.json token_card) and the token check's command and answer
+if (W.token_card) for (const [name, l] of Object.entries(layouts)) images.push({ name: name.replace('card-', 'card-token-'), svg: card(l, W.commands.token, out.token, { ...W, ...W.token_card }), w: l.w, h: l.h });
+for (const name of Object.keys(W.commands).filter((n) => n !== 'lines' && n !== 'token')) {
   const svg = shot(W.commands[name], out[name]);
   images.push({ name: `terminal-${name}`, svg, w: 1600, h: Number(svg.match(/height="(\d+)"/)[1]) });
 }
