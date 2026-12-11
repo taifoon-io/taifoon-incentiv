@@ -37,12 +37,23 @@
   "commands": {
     "lines": "npx -y @taifoon/incentiv | grep '→'",
     "prove": "npx -y @taifoon/incentiv prove",
-    "grade": "npx -y @taifoon/incentiv grade"
+    "grade": "npx -y @taifoon/incentiv grade",
+    "token": "npx -y @taifoon/incentiv terms https://coord.taifoon.dev/v1/x402/class/data.onchain_query | tail -1"
   },
   "checks": {
     "discover": "npx -y @taifoon/incentiv discover | tail -1",
     "terms": "npx -y @taifoon/incentiv terms | grep -E '\"scheme\"|\"amount\"|^→'",
     "catalog": "curl -s 'https://x402.incentiv.io/discovery/resources?limit=100' | grep -o '\"resource\":\"https://coord.taifoon.dev[^\"]*\"' | wc -l",
     "version": "npm view @taifoon/incentiv version"
+  },
+  "token_card": {
+    "title": [
+      "Your agent checks a token",
+      "and sees the price first."
+    ],
+    "sub": [
+      "USDC on Incentiv, from a wallet or a smart account.",
+      "Nothing is signed until the agent goes ahead."
+    ]
   }
 }
