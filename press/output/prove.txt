@@ -4,19 +4,19 @@ $ npx -y @taifoon/incentiv prove
   "network": "eip155:24101",
   "clock": {
     "status": "collecting",
-    "ours": 7270642,
-    "tip": 7270656,
+    "ours": 7270721,
+    "tip": 7270734,
     "block_time_s": 5.835
   },
   "proven": true,
   "block": {
-    "number": 7270642,
-    "hash": "0x77117697dfebd64a489be53a8a5322c9309a7a3ab706cf0d6fbfbdb2f0b9d8d0",
+    "number": 7270721,
+    "hash": "0x2ea361dd718a1f456337aa80233ff37a1bb85fcca841996e8c67334ae428cd54",
     "siblings_to_root": 11,
-    "twig_root": "0x94b275885f10959076aec7d94a1e8355495eea57edf030e5c731b96337859c6f",
+    "twig_root": "0x1add96dba7305f705c7aab93ca4b66cd7dcffd022034d9560f0108e03ae19d75",
     "mini_mmr_root": "0x0b73eeafb05eb9f650372494b07ef19bdd66d0b43565d5b541de6b1eb354f806"
   },
-  "read": "https://coord.taifoon.dev/v1/root/proof/24101/7270642"
+  "read": "https://coord.taifoon.dev/v1/root/proof/24101/7270721"
 }
-→ Incentiv block 7270642 proven under the Taifoon root: https://coord.taifoon.dev/v1/root/proof/24101/7270642
+→ Incentiv block 7270721 proven under the Taifoon root: https://coord.taifoon.dev/v1/root/proof/24101/7270721
 EXIT 0
