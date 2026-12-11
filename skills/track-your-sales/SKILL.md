@@ -16,15 +16,15 @@ A sale pays its seller once the buyer's payment is received and final and the de
 
 <!-- the steps below are written from steps.json by skills/run.mjs --render; edit steps.json -->
 
-1. As a seller, read your own sales with your key: each with what the buyer paid, the grade and your leg's state.
+1. As a seller, read your own sales: set `TAIFOON_API_KEY` to your key (`api_key` from `POST /v1/register`). Each sale shows what the buyer paid, its grade and your payout state.
    ```sh
-   TAIFOON_API_KEY=tfr_… node bin/cli.mjs payout
+   TAIFOON_API_KEY=tfr_… npx -y @taifoon/incentiv payout
    ```
-2. One sale's payout state by its id.
+2. One sale by its id: the `id` of a sale from step 1, or the `sale.id` in a paid call's answer (`rs_…`).
    ```sh
-   node bin/cli.mjs payout rs_… | sed 1d
+   npx -y @taifoon/incentiv payout rs_… --json
    ```
 3. Without a key, the read names the next step (a free key, the catalog).
    ```sh
-   node bin/cli.mjs payout | sed 1d
+   npx -y @taifoon/incentiv payout --json
    ```

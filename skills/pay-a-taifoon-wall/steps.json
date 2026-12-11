@@ -1,37 +1,90 @@
 {
- "pre": "```sh\nnpm install          # in this repo, or use npx @taifoon/incentiv for each command below\n```",
+ "pre": "Node 18 or newer. Every command runs with npx; nothing to install. Nothing here holds a key or signs.",
  "steps": [
   {
    "id": "discover",
-   "says": "Find the walls that take a payment on Incentiv (Taifoon's x402 discovery document, filtered to the Incentiv network).",
-   "run": [ { "sh": "node bin/cli.mjs discover | sed 1d", "expect": { "json": ["network", "walls", "first"] } } ]
+   "says": "Find the services that take a payment on Incentiv. Each `resource` is a service URL you can pass to the next steps.",
+   "run": [
+    {
+     "sh": "npx -y @taifoon/incentiv discover --json",
+     "expect": {
+      "json": [
+       "network",
+       "walls",
+       "first"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "terms",
-   "says": "Read a wall's live 402. Both entries are checked against the Incentiv rail: the token, the window and, for a user operation, the EntryPoint.",
-   "run": [ { "sh": "node bin/cli.mjs terms | sed 1d", "expect": { "json": ["status", "accepts", "refused"] } } ]
+   "says": "Read a service's price without paying. With no URL it reads the first service of step 1; pass a `resource` from step 1 to read another (`terms <url>`). Both ways to pay are checked: the token, the window and, for a smart account, the EntryPoint.",
+   "run": [
+    {
+     "sh": "npx -y @taifoon/incentiv terms --json",
+     "expect": {
+      "json": [
+       "status",
+       "accepts",
+       "refused"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "plan-eoa",
-   "says": "An EOA: plan the signed USDC transfer (type 2, the deadline in its access list). Your wallet signs `plan.tx` (`signTransaction`); nothing is signed here.",
-   "run": [ { "sh": "node bin/cli.mjs plan eoa $PAYER | sed 1d", "expect": { "json": ["accept", "plan.tx", "plan.validUntil"] } } ]
+   "says": "A wallet (EOA): plan the USDC transfer for the same service (`plan eoa $PAYER <url>`; no URL is the service of step 2). Your wallet signs `plan.tx` with `signTransaction`; nothing is signed here.",
+   "run": [
+    {
+     "sh": "npx -y @taifoon/incentiv plan eoa $PAYER --json",
+     "expect": {
+      "json": [
+       "accept",
+       "plan.tx",
+       "plan.validUntil"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "plan-userop",
-   "says": "A smart account: plan the user operation (its `executeBatch` call data, its nonce lane and nonce). Your account fills the gas fields and signs `userOpHash`.",
-   "run": [ { "sh": "node bin/cli.mjs plan userop $PAYER | sed 1d", "expect": { "json": ["accept", "plan.callData", "plan.nonce", "plan.paymentId"] } } ]
+   "says": "A smart account: plan the user operation (its `executeBatch` call data, nonce lane and nonce). Your account fills the gas fields and signs `userOpHash`.",
+   "run": [
+    {
+     "sh": "npx -y @taifoon/incentiv plan userop $PAYER --json",
+     "expect": {
+      "json": [
+       "accept",
+       "plan.callData",
+       "plan.nonce",
+       "plan.paymentId"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "verify",
-   "says": "Have Incentiv's facilitator check the signed payment. `/verify` changes no state and settles nothing.",
-   "run": [ { "sh": "node bin/cli.mjs verify --signed-tx 0x02…   # or --userop op.json" } ],
+   "says": "Have Incentiv's payment service check your signed payment (the `0x02…` your wallet returned, or the signed operation as `op.json`). It changes nothing and settles nothing.",
+   "run": [
+    {
+     "sh": "npx -y @taifoon/incentiv verify --signed-tx 0x02…   # or --userop op.json"
+    }
+   ],
    "ci": false,
    "why": "it needs a payment signed by your wallet; CI holds no key"
   },
   {
    "id": "pay",
-   "says": "Send the signed payment to the wall. The wall settles it through Incentiv's facilitator and answers with the work and a PAYMENT-RESPONSE.",
-   "run": [ { "sh": "node bin/cli.mjs pay --signed-tx 0x02… --body '{\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}'" } ],
+   "says": "Send the signed payment with the request body the service expects. The service settles it through Incentiv's payment service and answers with the work; the last line names the command that proves the payment.",
+   "run": [
+    {
+     "sh": "npx -y @taifoon/incentiv pay --signed-tx 0x02… --body '{\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}'"
+    }
+   ],
    "ci": false,
    "why": "it spends your USDC"
   }

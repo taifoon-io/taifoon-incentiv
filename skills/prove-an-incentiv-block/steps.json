@@ -3,17 +3,42 @@
   {
    "id": "newest",
    "says": "The newest Incentiv block under the Taifoon root, with its proof (its siblings to the root, the twig root).",
-   "run": [ { "sh": "node bin/cli.mjs prove | sed 1d", "expect": { "json": ["network", "block.hash", "block.siblings_to_root"] } } ]
+   "run": [
+    {
+     "sh": "npx -y @taifoon/incentiv prove --json",
+     "expect": {
+      "json": [
+       "network",
+       "block.hash",
+       "block.siblings_to_root"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "block",
-   "says": "A block you name.",
-   "run": [ { "sh": "node bin/cli.mjs prove $BLOCK | sed 1d", "expect": { "json": ["block.hash", "read"] } } ]
+   "says": "A block you name. A block that is not under the root says so and exits 2.",
+   "run": [
+    {
+     "sh": "npx -y @taifoon/incentiv prove $BLOCK --json",
+     "expect": {
+      "json": [
+       "block.hash",
+       "read"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "tx",
-   "says": "A transaction you name (a payment's settlement): its receipt checks and the proof of its block.",
-   "run": [ { "sh": "node bin/cli.mjs prove 0x…   # a transaction hash" } ],
+   "says": "A transaction you name (a payment's settlement `transaction` from `pay`): its receipt checks and the proof of its block.",
+   "run": [
+    {
+     "sh": "npx -y @taifoon/incentiv prove 0x…   # a transaction hash"
+    }
+   ],
    "ci": false,
    "why": "it needs a transaction of yours"
   }

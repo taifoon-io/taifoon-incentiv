@@ -5,10 +5,10 @@
  },
  "BLOCK": {
   "says": "an Incentiv block number",
-  "ci": { "from": "node bin/cli.mjs prove | sed 1d", "path": "block.number" }
+  "ci": { "from": "node bin/cli.mjs prove --json", "path": "block.number" }
  },
  "DECISION": {
-  "says": "the decision id a grade returned",
-  "ci": { "from": "curl -fsS https://coord.taifoon.dev/v1/jev/jobs", "path": "jobs[].decision_id" }
+  "says": "a `decision_id` from step 1 (`grade --json`)",
+  "ci": { "from": "node bin/cli.mjs grade --json", "path": "jobs[].decision_id" }
  }
 }

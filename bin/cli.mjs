@@ -1,22 +1,31 @@
 #!/usr/bin/env node
 // taifoon-incentiv: Taifoon's x402 walls on Incentiv from a terminal. Reads and unsigned plans by default; `pay` sends only a payment
-// the payer signed with its own wallet. Nothing here holds a key.
+// the payer signed with its own wallet. Nothing here holds a key. Every word it prints comes from src/words.json.
 import { readFileSync } from 'node:fs';
-import { RAIL, EOA, USEROP, discover, envelope, eoaPayload, grade, listAgent, pay, payout, planEoa, planUserOp, prove, terms, useropPayload, verify } from '../src/index.mjs';
+import { RAIL, EOA, USEROP, coord, discover, envelope, eoaPayload, listAgent, pay, payout, planEoa, planUserOp, prove, terms, useropPayload, verify } from '../src/index.mjs';
 
+const W = JSON.parse(readFileSync(new URL('../src/words.json', import.meta.url), 'utf8'));
+const COORD = process.env.TAIFOON_COORD ?? 'https://coord.taifoon.dev';
+const BOOL = ['send', 'json'];
 const argv = process.argv.slice(2);
 const flag = (name) => { const i = argv.indexOf(`--${name}`); return i >= 0 ? argv[i + 1] : undefined; };
 const has = (name) => argv.includes(`--${name}`);
-const pos = argv.filter((a, i) => !a.startsWith('--') && !(i > 0 && argv[i - 1].startsWith('--') && !['send'].includes(argv[i - 1].slice(2))));
-const out = (o) => console.log(JSON.stringify(o, null, 2));
+const pos = argv.filter((a, i) => !a.startsWith('--') && !(i > 0 && argv[i - 1].startsWith('--') && !BOOL.includes(argv[i - 1].slice(2))));
 const isTx = (v) => /^0x[0-9a-fA-F]{64}$/.test(v ?? '');
+const fill = (tpl, vars = {}) => tpl.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
+const refuse = (key, vars) => { throw new Error(fill(W.refusal[key], vars)); };
+/** USDC units as a decimal amount, trailing zeros cut */
+const units = (n) => { const d = RAIL.token.decimals; const s = String(n).padStart(d + 1, '0'); return `${s.slice(0, -d)}.${s.slice(-d)}`.replace(/\.?0+$/, ''); };
+/** a 402 entry as a payer needs to read it: what to pay, to whom, in what window */
+const shown = (a) => ({ scheme: a.scheme, amount: a.amount, asset: a.asset, payTo: a.payTo, maxTimeoutSeconds: a.maxTimeoutSeconds,
+  ...(a.extra?.entryPoint ? { extra: { entryPoint: a.extra.entryPoint } } : {}) });
 
 /** the wall a command works on: the URL given, else the first class wall of the discovery document */
 async function wallOf(url) {
   if (url) return { resource: url, method: flag('method') ?? 'POST' };
   const walls = await discover();
   const w = walls.find((x) => x.method === 'POST' && x.resource.includes('/v1/x402/class/')) ?? walls[0];
-  if (!w) throw new Error(`no wall in the discovery document takes ${RAIL.network}`);
+  if (!w) refuse('no_wall', { network: RAIL.network });
   return w;
 }
 const body = () => (flag('body') ? JSON.parse(flag('body')) : {});
@@ -24,68 +33,108 @@ async function acceptOf(url, scheme) {
   const w = await wallOf(url);
   const t = await terms(w.resource, { method: w.method, body: body() });
   const a = t.accepts.find((x) => x.scheme === scheme);
-  if (!a) throw new Error(`the wall's 402 offers no ${scheme} entry (status ${t.status})`);
+  if (!a) refuse('no_scheme', { scheme, status: t.status });
   return { wall: w, accept: a, resource: t.resource };
 }
 /** the signed payment named on the command line: --signed-tx 0x02… (an EOA) or --userop <file.json> (a smart account) */
 function signed() {
-  if (flag('signed-tx')) return { scheme: EOA, payload: eoaPayload(flag('signed-tx')) };
-  if (flag('userop')) return { scheme: USEROP, payload: useropPayload(JSON.parse(readFileSync(flag('userop'), 'utf8'))) };
-  throw new Error('name the signed payment: --signed-tx 0x02… or --userop <file.json>');
+  if (flag('signed-tx')) return { scheme: EOA, payload: eoaPayload(flag('signed-tx')), flag: `--signed-tx ${flag('signed-tx').slice(0, 10)}…` };
+  if (flag('userop')) return { scheme: USEROP, payload: useropPayload(JSON.parse(readFileSync(flag('userop'), 'utf8'))), flag: `--userop ${flag('userop')}` };
+  return refuse('no_signed');
 }
 
-const commands = {
+/** each verb answers { out, last, refused? }: the JSON a script reads, the one line a person shares, and exit 2 when a payment was refused */
+const verbs = {
   async discover() {
     const walls = await discover();
-    return { network: RAIL.network, walls: walls.length, first: walls.slice(0, 8).map((w) => ({ resource: w.resource, method: w.method, schemes: w.accepts.map((a) => a.scheme) })) };
+    return { out: { network: RAIL.network, walls: walls.length, first: walls.slice(0, 8).map((w) => ({ resource: w.resource, method: w.method, schemes: w.accepts.map((a) => a.scheme) })) },
+      last: fill(W.last.discover, { walls: walls.length, url: `${COORD}/.well-known/x402` }) };
   },
   async terms() {
     const w = await wallOf(pos[1]);
-    return { wall: w.resource, ...(await terms(w.resource, { method: w.method, body: body() })) };
+    const t = await terms(w.resource, { method: w.method, body: body() });
+    return { out: { wall: w.resource, status: t.status, x402Version: t.x402Version, accepts: t.accepts.map(shown), refused: t.refused },
+      last: fill(W.last.terms, { price: t.accepts[0] ? units(t.accepts[0].amount) : '—', symbol: RAIL.token.symbol, url: w.resource }) };
   },
   async plan() {
     const scheme = pos[1] === 'userop' ? USEROP : EOA;
     const who = pos[2];
-    if (!who) return { usage: 'plan eoa <your-address> [wall-url] | plan userop <your-smart-account> [wall-url] [--paymaster 0x… --fee <units>]' };
+    if (!who) refuse('no_payer');
     const { wall, accept } = await acceptOf(pos[3], scheme);
     const plan = scheme === EOA ? await planEoa(accept, { payer: who }) : await planUserOp(accept, { sender: who, paymaster: flag('paymaster'), fee: flag('fee') });
-    return { wall: wall.resource, accept, plan, signs: scheme === EOA ? 'your wallet signs plan.tx (signTransaction); then: verify / pay --signed-tx 0x02…' : 'your account fills the gas fields and signs userOpHash; then: verify / pay --userop op.json' };
+    return { out: { wall: wall.resource, accept: shown(accept), plan }, last: scheme === EOA ? W.last.plan_eoa : W.last.plan_userop };
   },
   async verify() {
     const s = signed();
     const { accept, resource } = await acceptOf(pos[1], s.scheme);
-    return { facilitator: RAIL.facilitator.url, ...(await verify(accept, s.payload, resource)) };
+    const v = await verify(accept, s.payload, resource);
+    return { out: { facilitator: RAIL.facilitator.url, ...v }, refused: !v.isValid,
+      last: v.isValid ? fill(W.last.verify_ok, { flag: s.flag }) : fill(W.last.verify_refused, { reason: v.invalidReason ?? v.status, spec: RAIL.facilitator.docs }) };
   },
   async pay() {
     const s = signed();
     const { wall, accept, resource } = await acceptOf(pos[1], s.scheme);
-    return { wall: wall.resource, ...(await pay(wall.resource, envelope(accept, s.payload, resource), { method: wall.method, body: body() })) };
+    const p = await pay(wall.resource, envelope(accept, s.payload, resource), { method: wall.method, body: body() });
+    const tx = p.settlement?.transaction;
+    return { out: { wall: wall.resource, ...p }, refused: !tx, last: tx ? fill(W.last.pay_ok, { tx }) : fill(W.last.pay_refused, { status: p.status }) };
   },
-  grade: () => grade(pos[1]),
+  async grade() {
+    if (pos[1]) {
+      const d = await coord(`/v1/judge/decisions/${encodeURIComponent(pos[1])}`);
+      if (!d.decision) throw new Error(d.code ?? d.error ?? 'decision_not_found');
+      const x = d.decision; const checks = x.code_checks ?? [];
+      return { out: { id: x.id, kind: x.kind, verdict: x.verdict, reason: x.reason, code_checks: checks, rubric: x.v, digest: x.digest, verdict_digest: x.verdict_digest },
+        last: fill(W.last.grade_one, { verdict: x.verdict, passed: checks.filter((c) => c.ok).length, checks: checks.length, url: `${COORD}/v1/judge/decisions/${x.id}` }) };
+    }
+    const j = await coord('/v1/jev/jobs?limit=5');
+    if (!Array.isArray(j.jobs)) throw new Error(j.code ?? j.error ?? 'jobs_unread');
+    const jobs = j.jobs.map((x) => ({ decision_id: x.decision_id, verdict: x.verdict, code_checks: `${(x.code_checks ?? []).filter((c) => c.ok).length}/${(x.code_checks ?? []).length}`, digest: x.digest }));
+    return { out: { jobs }, last: fill(W.last.grade_jobs, { count: jobs.length, id: jobs[0]?.decision_id ?? '<decision-id>' }) };
+  },
   async list() {
-    if (!pos[1]) return { usage: 'list <your-agent-card-url> [--send]   (with --send, TAIFOON_API_KEY is the key; POST /v1/register returns a free one)' };
-    return listAgent({ cardUrl: pos[1], apiKey: process.env.TAIFOON_API_KEY, send: has('send') });
+    if (!pos[1]) refuse('no_card');
+    const r = await listAgent({ cardUrl: pos[1], apiKey: process.env.TAIFOON_API_KEY, send: has('send') });
+    return { out: r, last: r.status ? fill(W.last.list_sent, { status: r.status, url: r.request.url }) : fill(W.last.list_plan, { register: `${COORD}/v1/register` }) };
   },
-  payout: () => payout(pos[1], { apiKey: process.env.TAIFOON_API_KEY }),
-  prove: () => prove(isTx(pos[1]) ? { tx: pos[1] } : pos[1] ? { block: Number(pos[1]) } : {}),
+  async payout() {
+    const key = process.env.TAIFOON_API_KEY;
+    const p = await payout(pos[1], { apiKey: key });
+    if (pos[1]) {
+      if (!p.sale) throw new Error(p.code ?? p.error ?? 'sale_not_found');
+      const s = p.sale;
+      return { out: { id: s.id, class: s.class, network: s.payment?.network, paid: units(s.payment?.paid_units ?? 0), payout: s.payout?.state, payout_tx: s.payout?.tx ?? null,
+        grade: p.delivery?.grade?.verdict ?? null }, last: fill(W.last.payout_one, { state: s.payout?.state ?? '—', url: `${COORD}/v1/resale/sales/${s.id}` }) };
+    }
+    if (key && Array.isArray(p.sales)) return { out: { sales: p.sales }, last: fill(W.last.payout_mine, { count: p.sales.length, url: `${COORD}/v1/resale/sales?mine=1` }) };
+    const catalog = p.next_step?.http?.url ?? `${COORD}/v1/catalog`;
+    const register = p.get_key?.http?.url ?? `${COORD}/v1/register`;
+    return { out: { ok: p.ok ?? false, next_step: { catalog, register } }, last: fill(W.last.payout_none, { register, catalog }) };
+  },
+  async prove() {
+    const p = await prove(isTx(pos[1]) ? { tx: pos[1] } : pos[1] ? { block: Number(pos[1]) } : {});
+    return { out: p, refused: !p.proven, last: fill(p.proven ? W.last.prove : W.last.prove_not, { block: p.block.number, url: p.read }) };
+  },
 };
 
-const help = `taifoon-incentiv <command>   (${RAIL.network}, schemes ${RAIL.facilitator.schemes.join(' and ')})
-  demo                       discover, the 402 of a wall and the proof of a block; pays nothing (the default)
-  discover                   the Taifoon walls that take a payment on Incentiv
-  terms [wall-url]           a wall's live 402: the ${EOA} and ${USEROP} entries, checked
-  plan eoa|userop <payer> [wall-url]   the payment your own wallet signs; nothing is signed here
-  verify [wall-url] --signed-tx 0x02… | --userop op.json   Incentiv's facilitator checks it; nothing settles
-  pay [wall-url] --signed-tx 0x02… | --userop op.json      send your signed payment to the wall; the work comes back
-  grade [decision-id]        a delivery's Jev decision; with no id, the graded jobs
-  list <card-url> [--send]   list an agent by its own card (POST /v1/agents/register)
-  payout [sale-id]           a sale's payout state; with no id and TAIFOON_API_KEY, your own sales as a seller
-  prove [block|tx]           an Incentiv block (or transaction) proven under the Taifoon root`;
+const help = [fill(W.usage, { network: RAIL.network, schemes: RAIL.facilitator.schemes.join(' · ') }),
+  ...Object.entries(W.verbs).map(([v, what]) => `  ${v.padEnd(56)} ${what}`), `  ${W.json}`].join('\n');
 
-const cmd = argv[0] ?? 'demo';
-if (cmd === 'help' || cmd === '--help') { console.log(help); process.exit(0); }
-if (cmd !== 'demo' && !commands[cmd]) { console.log(help); process.exit(1); }
-for (const name of cmd === 'demo' ? ['discover', 'terms', 'prove'] : [cmd]) {
-  console.log(`# ${name}`);
-  try { out(await commands[name]()); } catch (e) { console.log(`# ${name} failed: ${e.message}`); process.exitCode = 1; }
+const cmd = argv[0] && !argv[0].startsWith('--') ? argv[0] : 'demo';
+if (cmd === 'help' || has('help')) { console.log(help); process.exit(0); }
+if (cmd !== 'demo' && !verbs[cmd]) { console.log(help); process.exit(1); }
+const json = has('json');
+const names = cmd === 'demo' ? ['discover', 'terms', 'prove'] : [cmd];
+const all = {};
+for (const name of names) {
+  try {
+    const { out, last, refused } = await verbs[name]();
+    if (refused) process.exitCode = 2;
+    if (json) all[name] = out;
+    else console.log(`# ${name}\n${JSON.stringify(out, null, 2)}\n${last}`);
+  } catch (e) {
+    process.exitCode = 1;
+    if (json) all[name] = { ok: false, error: e.message };
+    else console.log(`# ${name}\n${fill(W.last.failed, { verb: name, reason: e.message })}`);
+  }
 }
+if (json) console.log(JSON.stringify(names.length === 1 ? all[names[0]] : all, null, 2));
