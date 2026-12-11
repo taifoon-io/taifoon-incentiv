@@ -23,7 +23,7 @@ Node 18 or newer. Every command runs with npx; nothing to install. Nothing here 
    ```sh
    npx -y @taifoon/incentiv discover --json
    ```
-2. Read a service's price without paying. With no URL it reads the first service of step 1; pass a `resource` from step 1 to read another (`terms <url>`). Both ways to pay are checked: the token, the window and, for a smart account, the EntryPoint.
+2. Read a service's price without paying. With no URL it reads the first service of step 1; to read another, add a `resource` from step 1 after the verb: `npx -y @taifoon/incentiv terms https://coord.taifoon.dev/v1/x402/class/<class>`. Both ways to pay are checked: the token, the window and, for a smart account, the EntryPoint.
    ```sh
    npx -y @taifoon/incentiv terms --json
    ```
@@ -35,7 +35,7 @@ Node 18 or newer. Every command runs with npx; nothing to install. Nothing here 
    ```sh
    npx -y @taifoon/incentiv plan userop $PAYER --json
    ```
-5. Have Incentiv's payment service check your signed payment (the `0x02…` your wallet returned, or the signed operation as `op.json`). It changes nothing and settles nothing.
+5. Have Incentiv's payment service check your signed payment (the `0x02…` your wallet returned, or the signed operation as `op.json`). It changes nothing and settles nothing. It answers `isValid`: when true, the last line names the `pay` command to run next; when false, it names the reason and exits 2.
    ```sh
    npx -y @taifoon/incentiv verify --signed-tx 0x02…   # or --userop op.json
    ```

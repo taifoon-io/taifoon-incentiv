@@ -24,7 +24,7 @@ Taifoon collects Incentiv's blocks into one root with every other chain it follo
    ```sh
    npx -y @taifoon/incentiv prove $BLOCK --json
    ```
-3. A transaction you name (a payment's settlement `transaction` from `pay`): its receipt checks and the proof of its block.
+3. A transaction you name: a 66-character `0x` hash (a payment's settlement `transaction` from `pay`) is read as a transaction, a plain number as a block. You get its receipt checks and the proof of its block.
    ```sh
    npx -y @taifoon/incentiv prove 0x…   # a transaction hash
    ```

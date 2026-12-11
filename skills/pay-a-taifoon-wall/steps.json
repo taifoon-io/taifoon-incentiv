@@ -19,7 +19,7 @@
   },
   {
    "id": "terms",
-   "says": "Read a service's price without paying. With no URL it reads the first service of step 1; pass a `resource` from step 1 to read another (`terms <url>`). Both ways to pay are checked: the token, the window and, for a smart account, the EntryPoint.",
+   "says": "Read a service's price without paying. With no URL it reads the first service of step 1; to read another, add a `resource` from step 1 after the verb: `npx -y @taifoon/incentiv terms https://coord.taifoon.dev/v1/x402/class/<class>`. Both ways to pay are checked: the token, the window and, for a smart account, the EntryPoint.",
    "run": [
     {
      "sh": "npx -y @taifoon/incentiv terms --json",
@@ -68,7 +68,7 @@
   },
   {
    "id": "verify",
-   "says": "Have Incentiv's payment service check your signed payment (the `0x02…` your wallet returned, or the signed operation as `op.json`). It changes nothing and settles nothing.",
+   "says": "Have Incentiv's payment service check your signed payment (the `0x02…` your wallet returned, or the signed operation as `op.json`). It changes nothing and settles nothing. It answers `isValid`: when true, the last line names the `pay` command to run next; when false, it names the reason and exits 2.",
    "run": [
     {
      "sh": "npx -y @taifoon/incentiv verify --signed-tx 0x02…   # or --userop op.json"
