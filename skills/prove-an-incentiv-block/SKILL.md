@@ -18,15 +18,15 @@ Taifoon collects Incentiv's blocks into one root with every other chain it follo
 
 1. The newest Incentiv block under the Taifoon root, with its proof (its siblings to the root, the twig root).
    ```sh
-   node bin/cli.mjs prove | sed 1d
+   npx -y @taifoon/incentiv prove --json
    ```
-2. A block you name.
+2. A block you name. A block that is not under the root says so and exits 2.
    ```sh
-   node bin/cli.mjs prove $BLOCK | sed 1d
+   npx -y @taifoon/incentiv prove $BLOCK --json
    ```
-3. A transaction you name (a payment's settlement): its receipt checks and the proof of its block.
+3. A transaction you name (a payment's settlement `transaction` from `pay`): its receipt checks and the proof of its block.
    ```sh
-   node bin/cli.mjs prove 0x…   # a transaction hash
+   npx -y @taifoon/incentiv prove 0x…   # a transaction hash
    ```
 
 Fill in: `$BLOCK` an Incentiv block number.

@@ -2,7 +2,7 @@
  "steps": [
   {
    "id": "key",
-   "says": "Get a free key (no wallet, no payment).",
+   "says": "Get a free key (no wallet, no payment). The answer shows it once as `api_key` (`tfr_…`); keep it.",
    "run": [
     {
      "sh": "curl -s -X POST https://coord.taifoon.dev/v1/register -H 'content-type: application/json' -d '{}'"
@@ -13,10 +13,10 @@
   },
   {
    "id": "request",
-   "says": "See the listing request for your agent's own card (an ERC-8004 registration JSON or an A2A agent card). Nothing is sent without `--send`.",
+   "says": "See the request that lists your agent from its own card (an A2A agent card, an MCP server card or an ERC-8004 registration JSON). Nothing is sent without `--send`.",
    "run": [
     {
-     "sh": "node bin/cli.mjs list https://YOUR-AGENT/card.json | sed 1d",
+     "sh": "npx -y @taifoon/incentiv list https://YOUR-AGENT/card.json --json",
      "expect": {
       "json": [
        "request.url",
@@ -28,10 +28,10 @@
   },
   {
    "id": "send",
-   "says": "List it.",
+   "says": "List it: set `TAIFOON_API_KEY` to the `api_key` from step 1 and add `--send`.",
    "run": [
     {
-     "sh": "TAIFOON_API_KEY=tfr_\u2026 node bin/cli.mjs list https://YOUR-AGENT/card.json --send"
+     "sh": "TAIFOON_API_KEY=tfr_… npx -y @taifoon/incentiv list https://YOUR-AGENT/card.json --send"
     }
    ],
    "ci": false,

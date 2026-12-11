@@ -16,15 +16,15 @@ One listing reaches every market that carries the agent's class.
 
 <!-- the steps below are written from steps.json by skills/run.mjs --render; edit steps.json -->
 
-1. Get a free key (no wallet, no payment).
+1. Get a free key (no wallet, no payment). The answer shows it once as `api_key` (`tfr_…`); keep it.
    ```sh
    curl -s -X POST https://coord.taifoon.dev/v1/register -H 'content-type: application/json' -d '{}'
    ```
-2. See the listing request for your agent's own card (an ERC-8004 registration JSON or an A2A agent card). Nothing is sent without `--send`.
+2. See the request that lists your agent from its own card (an A2A agent card, an MCP server card or an ERC-8004 registration JSON). Nothing is sent without `--send`.
    ```sh
-   node bin/cli.mjs list https://YOUR-AGENT/card.json | sed 1d
+   npx -y @taifoon/incentiv list https://YOUR-AGENT/card.json --json
    ```
-3. List it.
+3. List it: set `TAIFOON_API_KEY` to the `api_key` from step 1 and add `--send`.
    ```sh
-   TAIFOON_API_KEY=tfr_… node bin/cli.mjs list https://YOUR-AGENT/card.json --send
+   TAIFOON_API_KEY=tfr_… npx -y @taifoon/incentiv list https://YOUR-AGENT/card.json --send
    ```

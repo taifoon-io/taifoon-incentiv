@@ -6,7 +6,8 @@ Incentiv blocks under the Taifoon root. Nothing here holds a key: the payer sign
 Incentiv's own facilitator.
 
 - Try it: `node bin/cli.mjs` (the demo pays nothing). Commands: `discover`, `terms`, `plan eoa|userop`, `verify`, `pay`, `grade`,
-  `list`, `payout`, `prove`. `node bin/cli.mjs help` lists them.
+  `list`, `payout`, `prove`. `node bin/cli.mjs help` lists them; `--json` prints the answer alone. Every word the CLI prints is in
+  `src/words.json`; `bin/cli.mjs` holds no sentence.
 - Tests: `npm test` (offline, every encoding held to viem's), `npm run test:live` (reads Incentiv mainnet and the public endpoints).
 - Skills: `node skills/run.mjs <skill>` runs a skill's steps live; `node skills/run.mjs --render` writes each SKILL.md from its
   `steps.json`. Edit `steps.json`, never the rendered Steps section.

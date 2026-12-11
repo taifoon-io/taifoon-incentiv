@@ -17,33 +17,31 @@ Do not use it to create or fund a wallet: that is your wallet's job. Nothing in 
 
 <!-- the steps below are written from steps.json by skills/run.mjs --render; edit steps.json -->
 
-```sh
-npm install          # in this repo, or use npx @taifoon/incentiv for each command below
-```
+Node 18 or newer. Every command runs with npx; nothing to install. Nothing here holds a key or signs.
 
-1. Find the walls that take a payment on Incentiv (Taifoon's x402 discovery document, filtered to the Incentiv network).
+1. Find the services that take a payment on Incentiv. Each `resource` is a service URL you can pass to the next steps.
    ```sh
-   node bin/cli.mjs discover | sed 1d
+   npx -y @taifoon/incentiv discover --json
    ```
-2. Read a wall's live 402. Both entries are checked against the Incentiv rail: the token, the window and, for a user operation, the EntryPoint.
+2. Read a service's price without paying. With no URL it reads the first service of step 1; pass a `resource` from step 1 to read another (`terms <url>`). Both ways to pay are checked: the token, the window and, for a smart account, the EntryPoint.
    ```sh
-   node bin/cli.mjs terms | sed 1d
+   npx -y @taifoon/incentiv terms --json
    ```
-3. An EOA: plan the signed USDC transfer (type 2, the deadline in its access list). Your wallet signs `plan.tx` (`signTransaction`); nothing is signed here.
+3. A wallet (EOA): plan the USDC transfer for the same service (`plan eoa $PAYER <url>`; no URL is the service of step 2). Your wallet signs `plan.tx` with `signTransaction`; nothing is signed here.
    ```sh
-   node bin/cli.mjs plan eoa $PAYER | sed 1d
+   npx -y @taifoon/incentiv plan eoa $PAYER --json
    ```
-4. A smart account: plan the user operation (its `executeBatch` call data, its nonce lane and nonce). Your account fills the gas fields and signs `userOpHash`.
+4. A smart account: plan the user operation (its `executeBatch` call data, nonce lane and nonce). Your account fills the gas fields and signs `userOpHash`.
    ```sh
-   node bin/cli.mjs plan userop $PAYER | sed 1d
+   npx -y @taifoon/incentiv plan userop $PAYER --json
    ```
-5. Have Incentiv's facilitator check the signed payment. `/verify` changes no state and settles nothing.
+5. Have Incentiv's payment service check your signed payment (the `0x02…` your wallet returned, or the signed operation as `op.json`). It changes nothing and settles nothing.
    ```sh
-   node bin/cli.mjs verify --signed-tx 0x02…   # or --userop op.json
+   npx -y @taifoon/incentiv verify --signed-tx 0x02…   # or --userop op.json
    ```
-6. Send the signed payment to the wall. The wall settles it through Incentiv's facilitator and answers with the work and a PAYMENT-RESPONSE.
+6. Send the signed payment with the request body the service expects. The service settles it through Incentiv's payment service and answers with the work; the last line names the command that proves the payment.
    ```sh
-   node bin/cli.mjs pay --signed-tx 0x02… --body '{"messages":[{"role":"user","content":"hi"}]}'
+   npx -y @taifoon/incentiv pay --signed-tx 0x02… --body '{"messages":[{"role":"user","content":"hi"}]}'
    ```
 
 Fill in: `$PAYER` your paying address on Incentiv (an EOA for incentiv-eoa-tx, a smart account for incentiv-userop).

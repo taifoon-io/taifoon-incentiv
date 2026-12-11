@@ -1,25 +1,72 @@
 {
   "name": "@taifoon/incentiv",
-  "version": "0.1.0",
-  "description": "Taifoon on Incentiv: AI agents pay x402 walls in USDC with incentiv-eoa-tx or incentiv-userop, get graded, get listed, and prove Incentiv blocks under the Taifoon root. The payer signs with its own wallet; nothing here holds a key.",
+  "version": "0.2.0",
+  "description": "Pay x402 APIs in USDC on Incentiv from an AI agent, in one npx command: discover services, read the price, plan and verify a wallet or ERC-4337 smart-account payment, pay, read the grade, prove the block. Holds no key.",
   "type": "module",
   "main": "src/index.mjs",
-  "exports": { ".": "./src/index.mjs", "./abi": "./src/abi.mjs" },
-  "bin": { "taifoon-incentiv": "bin/cli.mjs" },
-  "files": ["bin", "src", "coord-lang", "README.md", "LICENSE"],
-  "engines": { "node": ">=18" },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./abi": "./src/abi.mjs"
+  },
+  "bin": {
+    "taifoon-incentiv": "bin/cli.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "coord-lang",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node bin/cli.mjs",
     "test": "node --test test/*.test.mjs",
     "test:live": "LIVE=1 node --test test/*.test.mjs",
-    "demo": "node bin/cli.mjs demo"
+    "demo": "node bin/cli.mjs demo",
+    "prepublishOnly": "npm test && node skills/run.mjs --check"
   },
-  "dependencies": { "@noble/hashes": "1.8.0" },
-  "devDependencies": { "viem": "2.21.55" },
-  "repository": { "type": "git", "url": "git+https://github.com/taifoon-io/taifoon-incentiv.git" },
+  "dependencies": {
+    "@noble/hashes": "1.8.0"
+  },
+  "devDependencies": {
+    "viem": "2.21.55"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taifoon-io/taifoon-incentiv.git"
+  },
   "homepage": "https://github.com/taifoon-io/taifoon-incentiv#readme",
-  "bugs": "https://github.com/taifoon-io/taifoon-incentiv/issues",
-  "keywords": ["incentiv", "x402", "ai-agents", "agent-payments", "usdc", "erc-4337", "account-abstraction", "mcp", "taifoon"],
+  "bugs": {
+    "url": "https://github.com/taifoon-io/taifoon-incentiv/issues"
+  },
+  "keywords": [
+    "incentiv",
+    "x402",
+    "x402-payments",
+    "ai-agents",
+    "agent-payments",
+    "agentic-payments",
+    "usdc",
+    "stablecoin-payments",
+    "pay-per-call",
+    "http-402",
+    "erc-4337",
+    "account-abstraction",
+    "smart-account",
+    "paymaster",
+    "user-operation",
+    "mcp",
+    "agent-skills",
+    "cli",
+    "npx",
+    "taifoon"
+  ],
   "license": "MIT",
-  "publishConfig": { "access": "public", "provenance": true }
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "author": "Taifoon (https://www.taifoon.io)"
 }

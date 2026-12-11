@@ -169,6 +169,7 @@ export async function prove({ block, tx } = {}) {
   const p = await coord(`/v1/root/proof/${RAIL.chain_id}/${b}`);
   return {
     network: RAIL.network, clock: { status: clock.status, ours: clock.ours, tip: clock.tip, block_time_s: clock.block_time_s },
+    proven: p.proven !== false && (p.block_siblings?.length ?? 0) > 0,
     block: { number: p.block_number, hash: p.block_hash, siblings_to_root: p.block_siblings?.length ?? 0, twig_root: p.twig_root, mini_mmr_root: p.mini_mmr_root },
     ...(txProof ? { tx: { hash: tx, ok: txProof.ok, proven: txProof.proven, proof_state: txProof.proof_state, checks: txProof.checks } } : {}),
     read: `${COORD()}/v1/root/proof/${RAIL.chain_id}/${b}`,

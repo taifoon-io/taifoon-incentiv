@@ -16,17 +16,17 @@ Grading is the default for a hire or paid call through Taifoon: the work is grad
 
 <!-- the steps below are written from steps.json by skills/run.mjs --render; edit steps.json -->
 
-1. The graded jobs across the layer, each with its decision id.
+1. The newest graded jobs, each with its `decision_id`, verdict and how many code checks passed.
    ```sh
-   node bin/cli.mjs grade | sed 1d
+   npx -y @taifoon/incentiv grade --json
    ```
-2. One delivery's decision: `complete` releases, `reject` refunds or ends the job failed, `needs_review` leaves it standing.
+2. One grade in full: put a `decision_id` from step 1 in `$DECISION`. `complete` pays the seller, `reject` refunds the buyer, `needs_review` holds the payment.
    ```sh
-   node bin/cli.mjs grade $DECISION | sed 1d
+   npx -y @taifoon/incentiv grade $DECISION --json
    ```
-3. Grade a delivery of yours: send the handshake or job id of the hire with your key (three grades are free per key).
+3. Grade a delivery of your own: send the `handshake_id` your hire answered with (it is in the answer of the paid call or the hire), with your key from `POST /v1/register` in `TAIFOON_API_KEY`. Three grades are free per key.
    ```sh
    curl -s -X POST https://coord.taifoon.dev/v1/judge/compose -H 'content-type: application/json' -H "X-API-Key: $TAIFOON_API_KEY" -d '{"handshake_id":"hs_..."}'
    ```
 
-Fill in: `$DECISION` the decision id a grade returned.
+Fill in: `$DECISION` a `decision_id` from step 1 (`grade --json`).
