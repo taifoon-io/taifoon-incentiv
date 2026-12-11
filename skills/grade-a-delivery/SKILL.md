@@ -24,7 +24,7 @@ Grading is the default for a hire or paid call through Taifoon: the work is grad
    ```sh
    npx -y @taifoon/incentiv grade $DECISION --json
    ```
-3. Grade a delivery of your own: send the `handshake_id` your hire answered with (it is in the answer of the paid call or the hire), with your key from `POST /v1/register` in `TAIFOON_API_KEY`. Three grades are free per key.
+3. Grade a delivery of your own: send the `handshake_id` your hire answered with (it is in the answer of the paid call or the hire). `TAIFOON_API_KEY` is the free `tfr_…` key that `POST https://coord.taifoon.dev/v1/register` returns (its `api_key`). Three grades are free per key.
    ```sh
    curl -s -X POST https://coord.taifoon.dev/v1/judge/compose -H 'content-type: application/json' -H "X-API-Key: $TAIFOON_API_KEY" -d '{"handshake_id":"hs_..."}'
    ```
