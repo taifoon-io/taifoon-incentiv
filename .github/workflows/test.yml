@@ -18,7 +18,8 @@ jobs:
       - name: live reads (the EntryPoint's own hash, the walls' 402s, a block proof); nothing is signed or sent
         run: npm run test:live
       - name: the demo stops at the 402
-        run: node bin/cli.mjs demo > demo.out && grep -q '"status": 402' demo.out
+        run: |
+          node bin/cli.mjs demo > demo.out && grep -q '"status": 402' demo.out
       - name: the vendored rail has its shape
         run: |
           curl -fsSL https://github.com/cue-lang/cue/releases/download/v0.11.0/cue_v0.11.0_linux_amd64.tar.gz | tar xz cue
