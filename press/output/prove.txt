@@ -1,0 +1,22 @@
+$ npx -y @taifoon/incentiv prove
+# prove
+{
+  "network": "eip155:24101",
+  "clock": {
+    "status": "collecting",
+    "ours": 7269215,
+    "tip": 7269228,
+    "block_time_s": 5.755
+  },
+  "proven": true,
+  "block": {
+    "number": 7269215,
+    "hash": "0x67be6ab6b9d187c927f7fdfab5c4aaa9918c1737aadbea1dabbc033446854e7b",
+    "siblings_to_root": 11,
+    "twig_root": "0x223abe0c7b1fe8e77cfa93da597a9301a739bc840b34ee7962b6882d86572f37",
+    "mini_mmr_root": "0xd60f1f42ce09820cbbfa2563c19ccf4237494e0d3e8761cadd39a28e5b809cdf"
+  },
+  "read": "https://coord.taifoon.dev/v1/root/proof/24101/7269215"
+}
+→ Incentiv block 7269215 proven under the Taifoon root: https://coord.taifoon.dev/v1/root/proof/24101/7269215
+EXIT 0

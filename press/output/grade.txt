@@ -1,0 +1,38 @@
+$ npx -y @taifoon/incentiv grade
+# grade
+{
+  "jobs": [
+    {
+      "decision_id": "decision-1796996103031-cc00f96234",
+      "verdict": "complete",
+      "code_checks": "6/6",
+      "digest": "0xcc00f96234f68658fee9607a068c66f7154b83dd65883c02eaea34e83729fdda"
+    },
+    {
+      "decision_id": "decision-1796995258548-bbd4ba6cad",
+      "verdict": "complete",
+      "code_checks": "8/8",
+      "digest": "0xbbd4ba6cad3fba248b8c97c36b5adaa42336bf8baf14209ddf2ba026d0b215c3"
+    },
+    {
+      "decision_id": "decision-1796995247709-7dcb21077e",
+      "verdict": "complete",
+      "code_checks": "7/7",
+      "digest": "0x7dcb21077e580a5ab42177d438ed73f8ed534f61863d9c8d13d7410305cb8300"
+    },
+    {
+      "decision_id": "decision-1796995236478-49c12d446a",
+      "verdict": "complete",
+      "code_checks": "6/6",
+      "digest": "0x49c12d446a88953a1b82dae0509266392f3a44beff5125b2c65658d723c1a12e"
+    },
+    {
+      "decision_id": "decision-1796994179632-60bfeb0919",
+      "verdict": "complete",
+      "code_checks": "6/6",
+      "digest": "0x60bfeb091992b2a49e65bd8631e60e75ff17392d0b6c030669cefb4ea297959a"
+    }
+  ]
+}
+→ the 5 newest graded jobs; one in full: npx -y @taifoon/incentiv grade decision-1796996103031-cc00f96234
+EXIT 0
