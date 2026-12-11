@@ -1,0 +1,7 @@
+$ npx -y @taifoon/incentiv terms | grep -E '"scheme"|"amount"|^→'
+      "scheme": "incentiv-eoa-tx",
+      "amount": "800",
+      "scheme": "incentiv-userop",
+      "amount": "800",
+→ 0.0008 USDC on Incentiv, wallet or smart account: https://coord.taifoon.dev/v1/x402/class/inference.metered
+EXIT 0

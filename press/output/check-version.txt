@@ -1,0 +1,3 @@
+$ npm view @taifoon/incentiv version
+0.2.0
+EXIT 0
