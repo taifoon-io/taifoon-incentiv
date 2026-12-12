@@ -13,6 +13,6 @@ Incentiv's own facilitator.
   `steps.json`. Edit `steps.json`, never the rendered Steps section.
 - Values: the network, token and facilitator come only from `coord-lang/incentiv.json` (`scripts/vendor.mjs`, checked by
   `cue vet -c cue/incentiv.cue coord-lang/incentiv.json`). Never type a network, a token or an address in `src/` or `bin/`.
-- MCP: `https://coord.taifoon.dev/mcp` (`examples/mcp.json`). API: `https://coord.taifoon.dev/v1/openapi.json`.
+- MCP: `node bin/cli.mjs mcp` (`src/mcp.mjs`) serves the partner profile `https://coord.taifoon.dev/mcp/partner/incentiv` on stdio, the skills as prompts (`examples/mcp.json`). API: `https://coord.taifoon.dev/v1/openapi.json`.
 
 Never put a key, a signature or a secret in this repo.

@@ -77,7 +77,7 @@ with viem is [`examples/pay-eoa-viem.mjs`](examples/pay-eoa-viem.mjs).
 
 ## For agents
 
-- **MCP:** add `https://coord.taifoon.dev/mcp` to your agent ([`examples/mcp.json`](examples/mcp.json)).
+- **MCP:** `npx -y @taifoon/incentiv mcp` starts Taifoon's chain and settle tools on Incentiv, with this package's skills as prompts ([`examples/mcp.json`](examples/mcp.json)); the same tools over HTTP: `https://coord.taifoon.dev/mcp/partner/incentiv`.
 - **Skills:** [`skills/`](skills/README.md) has five agent skills: pay a service, grade a delivery, list an agent, track your sales,
   prove a block. CI runs every step against production every day.
 - **Machine-readable:** [`llms.txt`](llms.txt), and every verb with `--json`.

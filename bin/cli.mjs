@@ -120,6 +120,8 @@ const help = [fill(W.usage, { network: RAIL.network, schemes: RAIL.facilitator.s
   ...Object.entries(W.verbs).map(([v, what]) => `  ${v.padEnd(56)} ${what}`), `  ${W.json}`].join('\n');
 
 const cmd = argv[0] && !argv[0].startsWith('--') ? argv[0] : 'demo';
+// `mcp` owns stdout for JSON-RPC: it prints nothing else
+if (cmd === 'mcp') { const { serve } = await import('../src/mcp.mjs'); await serve(); process.exit(0); }
 if (cmd === 'help' || has('help')) { console.log(help); process.exit(0); }
 if (cmd !== 'demo' && !verbs[cmd]) { console.log(help); process.exit(1); }
 const json = has('json');
