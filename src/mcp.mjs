@@ -1,6 +1,6 @@
-// `taifoon-incentiv mcp`: the Taifoon MCP partner profile for this package, on stdio. Every tool is the remote server's: Taifoon's chain
-// and settle servers filtered to this partner's networks, with its pilot (coord.taifoon.dev/mcp/partner/<partner>, the partner being this
-// package's name). The skills that ship in skills/ are its prompts. Nothing here holds a key: TAIFOON_API_KEY, when set, rides each call
+// `taifoon-incentiv mcp`: the Taifoon MCP partner profile for this package, on stdio. Every tool is the remote server's: Taifoon's
+// category server of this partner, filtered to its networks, with its pilot (coord.taifoon.dev/mcp/<server>/<partner>, the path from
+// coord-lang). The skills that ship in skills/ are its prompts. Nothing here holds a key: TAIFOON_API_KEY, when set, rides each call
 // as X-API-Key. Every word it answers with comes from src/words.json.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
@@ -8,8 +8,10 @@ import { createInterface } from 'node:readline';
 const ROOT = new URL('../', import.meta.url);
 const W = JSON.parse(readFileSync(new URL('src/words.json', ROOT), 'utf8')).mcp;
 export const PARTNER = JSON.parse(readFileSync(new URL('package.json', ROOT), 'utf8')).name.split('/').pop();
+// the profile's path on coord: its category server filtered to this partner (coord-lang/incentiv.json, vendored from the coord language)
+const PATH = JSON.parse(readFileSync(new URL('coord-lang/incentiv.json', ROOT), 'utf8')).mcp_path;
 const COORD = () => process.env.TAIFOON_COORD ?? 'https://coord.taifoon.dev';
-export const serverUrl = () => `${COORD()}/mcp/partner/${PARTNER}`;
+export const serverUrl = () => `${COORD()}${PATH}`;
 
 /** the skills of this package as MCP prompts: name and description from each SKILL.md front matter, the whole file as the text */
 export function skills(dir = new URL('skills/', ROOT)) {
