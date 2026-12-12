@@ -12,7 +12,8 @@
     "grade [decision-id]": "the newest graded jobs, or one grade with its checks and digest",
     "list <card-url> [--send]": "list your agent from its own card; shows the request unless --send",
     "payout [sale-id]": "where a sale's payout stands; with no id and TAIFOON_API_KEY, your own sales",
-    "prove [block|tx]": "an Incentiv block, or a transaction's block, proven under the Taifoon root"
+    "prove [block|tx]": "an Incentiv block, or a transaction's block, proven under the Taifoon root",
+    "mcp": "an MCP server on stdio: Taifoon's chain and settle tools on Incentiv, with this package's skills as prompts (TAIFOON_API_KEY rides as X-API-Key)"
   },
   "last": {
     "discover": "→ {walls} Taifoon services take USDC on Incentiv: {url}",
@@ -40,5 +41,10 @@
     "no_signed": "name the signed payment: --signed-tx 0x02… or --userop <file.json>",
     "no_payer": "name the paying address: plan eoa|userop <address>",
     "no_card": "name your agent's card: list <card-url>"
+  },
+  "mcp": {
+    "unknown_prompt": "no skill of this package has that name (prompts/list names them)",
+    "parse_error": "parse error",
+    "unreachable": "the Taifoon MCP server did not answer"
   }
 }

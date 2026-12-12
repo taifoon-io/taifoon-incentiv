@@ -15,6 +15,7 @@
     "bin",
     "src",
     "coord-lang",
+    "skills",
     "CHANGELOG.md"
   ],
   "engines": {
