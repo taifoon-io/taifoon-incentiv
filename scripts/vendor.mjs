@@ -24,8 +24,13 @@ const token = settle.pay_tokens[network];
 if (!token) throw new Error(`vendor: the settle rule names no pay token on ${network}`);
 const door = (payIn.doors ?? []).find((d) => d.network === network) ?? {};
 
+// the MCP partner profile of this package (lang/cue/mcp-servers.cue profiles): the path `mcp` serves on stdio
+const profile = J('mcp-servers.json').profiles?.['incentiv'];
+if (!profile?.path) throw new Error('vendor: mcp-servers.json names no incentiv profile');
+
 const doc = {
-  generated_from: 'coord lang/gen/pay-in.json (facilitators) and lang/gen/settle-rule.json (pay_tokens), by scripts/vendor.mjs; never edit by hand',
+  generated_from: 'coord lang/gen/pay-in.json (facilitators) and lang/gen/settle-rule.json (pay_tokens), and lang/gen/mcp-servers.json (profiles: the MCP path), by scripts/vendor.mjs; never edit by hand',
+  mcp_path: profile.path,
   network,
   chain_id: Number(network.split(':')[1]),
   token: { symbol: token.symbol, address: token.address, decimals: token.decimals },

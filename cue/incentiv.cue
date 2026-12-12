@@ -4,6 +4,7 @@
 #Address: =~"^0x[0-9a-fA-F]{40}$"
 
 generated_from: string & !=""
+mcp_path:       =~"^/mcp/(chain|settle|inference)/[a-z0-9-]{2,32}$" // the MCP partner profile `mcp` serves
 network:        =~"^eip155:[1-9][0-9]*$"
 chain_id:       int & >0
 token: {
